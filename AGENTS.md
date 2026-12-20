@@ -2,6 +2,13 @@
 
 사용법은 `README.md`(한국어)·`README.en.md`(영어, 같은 내용으로 맞춘다), 개발·설계 규칙은 이 파일에 둔다. 새로 정한 규칙·결정은 여기에 반영한다(지난 경과가 아니라 지금 알아야 할 것만).
 
+## 수정 후 커밋·푸시·배포
+
+- 기능 추가와 버그 수정을 포함한 모든 변경을 검증한 뒤 **별도 요청이나 재확인 없이 즉시 자기 작업만 커밋하고 `origin/main`에 푸시해 배포까지 완료한다.** 전역의 요청 시에만 푸시하는 규칙보다 이 저장소의 절차가 우선한다.
+- 원격이 앞서 있으면 `git pull --rebase origin main` 후 다시 푸시한다. 강제 푸시는 하지 않는다.
+- 원격에 커밋이 반영됐는지 확인한다. 앱 변경 시 `.github/workflows/release.yml`과 해당 CI가 끝날 때까지 확인하고 같은 태그에 macOS DMG·ZIP과 Windows x64 ZIP이 게시됐는지 확인한다.
+- 지침만 바꾼 경우에는 원격 반영을 확인하고 앱 릴리스는 생략한다. 배포에 실패하면 원인을 해결하고 다시 검증한다. 막힌 단계가 있으면 완료한 범위와 구분해 보고한다.
+
 ## 구조
 
 Windows 자체 터미널도 macOS와 같은 OSC 7790 끌기 영역을 처리한다. 영역 안에서 시작한 드래그는 프로그램에
@@ -122,6 +129,6 @@ AppKit + libvterm, CoreText로 칸 단위 그리기. 실행기가 창을 직접 
 - Windows 캡처 `docs/window-windows.png`·`window-windows-en.png`는 `tuidock.exe gui --emoji 🗓️ --language ko|en`의 실제 창이다. Win32 창 좌표를 사용할 때 스레드 DPI를 Per Monitor V2로 맞춘 뒤 창 범위만 캡처한다. 두 플랫폼 소개·설치·단축키·CLI 차이를 한·영으로 함께 설명한다. `docs/install.ps1`은 Windows PowerShell 5.1/PowerShell 7에서 최신 ZIP→native install→사용자 PATH·환경 변경 알림까지 처리하며 앱을 자동 실행하지 않는다. `-ZipUrl <로컬 ZIP>`·`-NoPath`로 격리된 설치 시험을 한다.
 - Windows CI·릴리스 러너는 `windows-2022`로 고정한다. 빌드 스크립트의 Visual Studio 17 2022 생성기와 Qt MSVC 2022 패키지가 같은 도구 모음을 사용해야 한다. `windows-latest`에는 VS 2022가 없어 실제 구성에 실패했다.
 - **TUIDock 자신의 아이콘**: `swift scripts/make-icon.swift app/AppIcon.png`, 페이지용 `docs/icon.png`(256).
-- **릴리스** `.github/workflows/release.yml`: `main` 푸시 중 앱 코드(`app/`·`launcher/`·`icon/`·`tuidock`·`scripts/build-app.sh`·워크플로)가 바뀐 것만, 마지막 `v` 태그의 패치 +1로 태그·릴리스(`gh release create --target`). 부·주 버전은 `git tag v0.3.0 && git push --atomic origin main v0.3.0`. 겹친 푸시는 `concurrency`로 하나씩. 수동 실행은 아티팩트만, 단 끝 커밋에 `v` 태그가 있으면 그 버전으로 릴리스(앱 코드를 안 바꾼 푸시의 태그용). 2026-10 히스토리를 한 커밋으로 합치며 v0.1.0~v0.2.14 태그·릴리스를 지웠지만 Go 모듈 프록시·sumdb에 남아 있어(ginote `tui/go.mod`가 v0.2.0을 씀) 그 번호는 다시 쓰지 않는다. 새로 시작한 번호는 v0.3.0. 과정: macOS 러너에서 `UNIVERSAL=1 scripts/build-app.sh` → Developer ID 서명(안쪽 `launcher`·`icon` 먼저, `--options runtime --timestamp`) → DMG 서명 → 공증 → staple → `TUIDock.dmg`·`TUIDock-macos.zip` 업로드. 페이지 다운로드와 `docs/install.sh`는 최신 릴리스를 받는다.
+- **릴리스** `.github/workflows/release.yml`: `main` 푸시 중 앱 코드(`app/`·`launcher/`·`icon/`·`tuidock`·`windows/`·루트 `*.go`·`go.mod`·`scripts/build-app.sh`·릴리스 워크플로)가 바뀐 것만, 마지막 `v` 태그의 패치 +1로 태그·릴리스(`gh release create --target`). 부·주 버전은 `git tag v0.3.0 && git push --atomic origin main v0.3.0`. 겹친 푸시는 `concurrency`로 하나씩. 수동 실행은 아티팩트만, 단 끝 커밋에 `v` 태그가 있으면 그 버전으로 릴리스(앱 코드를 안 바꾼 푸시의 태그용). 2026-10 히스토리를 한 커밋으로 합치며 v0.1.0~v0.2.14 태그·릴리스를 지웠지만 Go 모듈 프록시·sumdb에 남아 있어(ginote `tui/go.mod`가 v0.2.0을 씀) 그 번호는 다시 쓰지 않는다. 새로 시작한 번호는 v0.3.0. 과정: macOS 러너에서 `UNIVERSAL=1 scripts/build-app.sh` → Developer ID 서명(안쪽 `launcher`·`icon` 먼저, `--options runtime --timestamp`) → DMG 서명 → 공증 → staple → `TUIDock.dmg`·`TUIDock-macos.zip`을 Windows 빌드의 `TUIDock-windows-x64.zip`과 함께 업로드. 페이지 다운로드와 `docs/install.sh`는 최신 릴리스를 받는다.
 - 비밀값 이름은 ginote(`~/Sites/ginote` `docs/DESKTOP.md`)와 같다: `APPLE_CERTIFICATE`(p12 base64)·`APPLE_CERTIFICATE_PASSWORD`·`APPLE_SIGNING_IDENTITY`·`APPLE_ID`·`APPLE_PASSWORD`(앱 암호)·`APPLE_TEAM_ID`. 사용자 설정은 한 단계씩 안내한다.
 - **확인 안 한 것**: 외부 터미널에서 연결 안 된 프로그램의 Cmd+C·V 통과(Cmd+T·N 막기는 확인), GUI의 이모지 창·이미지 놓기·색 메뉴·실제 드롭(같은 만들기 명령은 확인).
